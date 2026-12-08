@@ -11,6 +11,9 @@
   const ROOT_ID = "windesheim-koha-carousel";
   const AUTOPLAY_INTERVAL = 5000;
 
+  // Pas deze tekst aan bij iedere testversie.
+  const TEST_VERSION = "TESTVERSIE 2026-12-08 B";
+
   // Voorkom dubbele initialisatie wanneer Summon
   // hetzelfde script meerdere keren uitvoert.
   if (window[GLOBAL_KEY]) {
@@ -91,7 +94,7 @@
     style.textContent = `
       /*
        * Begrens de carrousel tot de beschikbare breedte.
-       * Zo kan de horizontale rij de Summon-sidebar
+       * De horizontale rij mag de Summon-sidebar
        * niet breder maken.
        */
       #${ROOT_ID} {
@@ -111,6 +114,17 @@
       #${ROOT_ID} *::after {
         box-sizing: border-box;
         min-width: 0;
+      }
+
+      #${ROOT_ID} .koha-carousel-test-version {
+        display: block;
+        margin: 0 0 12px;
+        padding: 6px 10px;
+        border: 1px solid #b26a00;
+        background: #fff3cd;
+        color: #664d03;
+        font-size: 13px;
+        font-weight: 700;
       }
 
       #${ROOT_ID} .koha-carousel-group {
@@ -379,7 +393,7 @@
 
     section.appendChild(track);
 
-    // Navigatieknoppen
+    // Handmatige navigatie
     function scrollAmount() {
       const firstCard = track.querySelector(
         ".koha-carousel-card"
@@ -498,16 +512,21 @@
     if (state.initialized.has(root)) return;
 
     state.initialized.add(root);
+    addStyles();
 
-    root.replaceChildren(
-      make(
-        "div",
-        "koha-carousel-status",
-        "Boeken laden…"
-      )
+    const versionBanner = make(
+      "div",
+      "koha-carousel-test-version",
+      TEST_VERSION + " — script geladen"
     );
 
-    addStyles();
+    const loadingStatus = make(
+      "div",
+      "koha-carousel-status",
+      "Boeken laden…"
+    );
+
+    root.replaceChildren(versionBanner, loadingStatus);
 
     try {
       // Gebruik één gedeelde aanvraag voor de hele pagina.
@@ -535,7 +554,8 @@
         throw new Error("Ongeldig JSON-formaat in de feed.");
       }
 
-      root.replaceChildren();
+      // Houd de testregel zichtbaar na het laden.
+      root.replaceChildren(versionBanner);
 
       groups.forEach((group) => {
         const carousel = buildCarousel(group);
@@ -545,7 +565,7 @@
         }
       });
 
-      if (!root.children.length) {
+      if (root.children.length === 1) {
         root.appendChild(
           make(
             "div",
@@ -560,7 +580,9 @@
         state.errorLogged = true;
       }
 
+      // Ook bij een feedfout blijft de versietekst zichtbaar.
       root.replaceChildren(
+        versionBanner,
         make(
           "div",
           "koha-carousel-status",
