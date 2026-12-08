@@ -189,6 +189,12 @@
         overflow-wrap: anywhere;
       }
 
+      #${ROOT_ID} .koha-carousel-more {
+        display: inline-block;
+        margin-top: 10px;
+        font-weight: 700;
+      }
+
       #${ROOT_ID} .koha-carousel-status {
         max-width: 100%;
         padding: 12px 0;
@@ -293,6 +299,23 @@
     }
 
     section.appendChild(track);
+
+    // Link naar de volledige collectie, indien beschikbaar.
+    const moreUrl = safeUrl(group.suffixUrl, "link");
+
+    if (moreUrl) {
+      const moreLink = make(
+        "a",
+        "koha-carousel-more",
+        "Bekijk alle boeken"
+      );
+
+      moreLink.href = moreUrl;
+      moreLink.target = "_blank";
+      moreLink.rel = "noopener noreferrer";
+
+      section.appendChild(moreLink);
+    }
 
     return section;
   }
