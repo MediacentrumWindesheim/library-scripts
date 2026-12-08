@@ -9,10 +9,6 @@
   const FEED =
     "https://bibliotheek.windesheim.nl/public/carrousel.json";
   const ROOT_ID = "windesheim-koha-carousel";
-  const AUTOPLAY_INTERVAL = 5000;
-
-  // Pas deze tekst aan bij iedere testversie.
-  const TEST_VERSION = "TESTVERSIE 2026-12-08 B";
 
   // Voorkom dubbele initialisatie wanneer Summon
   // hetzelfde script meerdere keren uitvoert.
@@ -94,8 +90,7 @@
     style.textContent = `
       /*
        * Begrens de carrousel tot de beschikbare breedte.
-       * De horizontale rij mag de Summon-sidebar
-       * niet breder maken.
+       * De boeken worden op meerdere regels getoond.
        */
       #${ROOT_ID} {
         display: block;
@@ -116,17 +111,6 @@
         min-width: 0;
       }
 
-      #${ROOT_ID} .koha-carousel-test-version {
-        display: block;
-        margin: 0 0 12px;
-        padding: 6px 10px;
-        border: 1px solid #b26a00;
-        background: #fff3cd;
-        color: #664d03;
-        font-size: 13px;
-        font-weight: 700;
-      }
-
       #${ROOT_ID} .koha-carousel-group {
         display: block;
         width: 100%;
@@ -143,61 +127,15 @@
         line-height: 1.3;
       }
 
-      #${ROOT_ID} .koha-carousel-toolbar {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-        margin: 0 0 10px;
-      }
-
-      #${ROOT_ID} .koha-carousel-button {
-        display: inline-flex;
-        flex: 0 0 38px;
-        align-items: center;
-        justify-content: center;
-        width: 38px;
-        height: 38px;
-        padding: 0;
-        border: 1px solid #777;
-        border-radius: 50%;
-        background: #fff;
-        color: #222;
-        font-size: 22px;
-        line-height: 1;
-        cursor: pointer;
-      }
-
-      #${ROOT_ID} .koha-carousel-button:hover {
-        background: #eee;
-      }
-
-      #${ROOT_ID} .koha-carousel-button:focus-visible {
-        outline: 3px solid #006bb6;
-        outline-offset: 3px;
-      }
-
       #${ROOT_ID} .koha-carousel-track {
         display: flex;
+        flex-wrap: wrap;
         gap: 18px;
         width: 100%;
         max-width: 100%;
         min-width: 0;
-        overflow-x: auto;
-        overflow-y: hidden;
+        overflow: visible;
         padding: 4px 2px 14px;
-        scroll-behavior: smooth;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: thin;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      #${ROOT_ID} .koha-carousel-track::-webkit-scrollbar {
-        height: 8px;
-      }
-
-      #${ROOT_ID} .koha-carousel-track::-webkit-scrollbar-thumb {
-        background: #aaa;
-        border-radius: 8px;
       }
 
       #${ROOT_ID} .koha-carousel-card {
@@ -206,7 +144,6 @@
         flex-direction: column;
         width: 155px;
         min-width: 0;
-        scroll-snap-align: start;
         color: inherit;
         text-decoration: none;
       }
@@ -252,12 +189,6 @@
         overflow-wrap: anywhere;
       }
 
-      #${ROOT_ID} .koha-carousel-more {
-        display: inline-block;
-        margin-top: 10px;
-        font-weight: 700;
-      }
-
       #${ROOT_ID} .koha-carousel-status {
         max-width: 100%;
         padding: 12px 0;
@@ -271,12 +202,6 @@
 
         #${ROOT_ID} .koha-carousel-image-wrap {
           height: 180px;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        #${ROOT_ID} .koha-carousel-track {
-          scroll-behavior: auto;
         }
       }
     `;
@@ -307,32 +232,8 @@
 
     section.appendChild(heading);
 
-    const toolbar = make("div", "koha-carousel-toolbar");
-
-    const previousButton = make(
-      "button",
-      "koha-carousel-button",
-      "‹"
-    );
-
-    previousButton.type = "button";
-    previousButton.setAttribute("aria-label", "Vorige boeken");
-
-    const nextButton = make(
-      "button",
-      "koha-carousel-button",
-      "›"
-    );
-
-    nextButton.type = "button";
-    nextButton.setAttribute("aria-label", "Volgende boeken");
-
-    toolbar.append(previousButton, nextButton);
-    section.appendChild(toolbar);
-
     const track = make("div", "koha-carousel-track");
 
-    track.setAttribute("tabindex", "0");
     track.setAttribute(
       "aria-label",
       group.title || "Boekencollectie"
@@ -393,114 +294,6 @@
 
     section.appendChild(track);
 
-    // Handmatige navigatie
-    function scrollAmount() {
-      const firstCard = track.querySelector(
-        ".koha-carousel-card"
-      );
-
-      if (!firstCard) return 300;
-
-      return firstCard.getBoundingClientRect().width + 18;
-    }
-
-    previousButton.addEventListener("click", () => {
-      track.scrollBy({
-        left: -scrollAmount() * 2,
-        behavior: "smooth"
-      });
-    });
-
-    nextButton.addEventListener("click", () => {
-      track.scrollBy({
-        left: scrollAmount() * 2,
-        behavior: "smooth"
-      });
-    });
-
-    // Automatisch scrollen
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (!reducedMotion && track.children.length > 2) {
-      let autoplay = null;
-      let paused = false;
-
-      function stopAutoplay() {
-        if (autoplay) {
-          window.clearInterval(autoplay);
-          autoplay = null;
-        }
-      }
-
-      function startAutoplay() {
-        stopAutoplay();
-
-        if (paused) return;
-
-        autoplay = window.setInterval(() => {
-          const maxScroll =
-            track.scrollWidth - track.clientWidth;
-
-          if (maxScroll <= 0) return;
-
-          if (track.scrollLeft >= maxScroll - 5) {
-            track.scrollTo({
-              left: 0,
-              behavior: "smooth"
-            });
-          } else {
-            track.scrollBy({
-              left: scrollAmount(),
-              behavior: "smooth"
-            });
-          }
-        }, AUTOPLAY_INTERVAL);
-      }
-
-      section.addEventListener("mouseenter", () => {
-        paused = true;
-        stopAutoplay();
-      });
-
-      section.addEventListener("mouseleave", () => {
-        paused = false;
-        startAutoplay();
-      });
-
-      section.addEventListener("focusin", () => {
-        paused = true;
-        stopAutoplay();
-      });
-
-      section.addEventListener("focusout", (event) => {
-        if (!section.contains(event.relatedTarget)) {
-          paused = false;
-          startAutoplay();
-        }
-      });
-
-      startAutoplay();
-    }
-
-    // Optionele link naar de volledige collectie
-    const moreUrl = safeUrl(group.suffixUrl, "link");
-
-    if (moreUrl) {
-      const moreLink = make(
-        "a",
-        "koha-carousel-more",
-        "Bekijk alle boeken"
-      );
-
-      moreLink.href = moreUrl;
-      moreLink.target = "_blank";
-      moreLink.rel = "noopener noreferrer";
-
-      section.appendChild(moreLink);
-    }
-
     return section;
   }
 
@@ -514,19 +307,13 @@
     state.initialized.add(root);
     addStyles();
 
-    const versionBanner = make(
-      "div",
-      "koha-carousel-test-version",
-      TEST_VERSION + " — script geladen"
-    );
-
     const loadingStatus = make(
       "div",
       "koha-carousel-status",
       "Boeken laden…"
     );
 
-    root.replaceChildren(versionBanner, loadingStatus);
+    root.replaceChildren(loadingStatus);
 
     try {
       // Gebruik één gedeelde aanvraag voor de hele pagina.
@@ -554,8 +341,7 @@
         throw new Error("Ongeldig JSON-formaat in de feed.");
       }
 
-      // Houd de testregel zichtbaar na het laden.
-      root.replaceChildren(versionBanner);
+      root.replaceChildren();
 
       groups.forEach((group) => {
         const carousel = buildCarousel(group);
@@ -565,7 +351,7 @@
         }
       });
 
-      if (root.children.length === 1) {
+      if (root.children.length === 0) {
         root.appendChild(
           make(
             "div",
@@ -580,9 +366,7 @@
         state.errorLogged = true;
       }
 
-      // Ook bij een feedfout blijft de versietekst zichtbaar.
       root.replaceChildren(
-        versionBanner,
         make(
           "div",
           "koha-carousel-status",
