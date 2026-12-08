@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -7,12 +6,9 @@
   // --------------------------------------------------
 
   const GLOBAL_KEY = "__windesheimKohaCarousel";
-
   const FEED =
     "https://bibliotheek.windesheim.nl/public/carrousel.json";
-
   const ROOT_ID = "windesheim-koha-carousel";
-
   const AUTOPLAY_INTERVAL = 5000;
 
   // Voorkom dubbele initialisatie wanneer Summon
@@ -93,9 +89,18 @@
     const style = make("style");
 
     style.textContent = `
+      /*
+       * Begrens de carrousel tot de beschikbare breedte.
+       * Zo kan de horizontale rij de Summon-sidebar
+       * niet breder maken.
+       */
       #${ROOT_ID} {
+        display: block;
         width: 100%;
         max-width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        contain: inline-size;
         box-sizing: border-box;
         font-family: inherit;
         color: inherit;
@@ -105,10 +110,15 @@
       #${ROOT_ID} *::before,
       #${ROOT_ID} *::after {
         box-sizing: border-box;
+        min-width: 0;
       }
 
       #${ROOT_ID} .koha-carousel-group {
+        display: block;
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow: hidden;
         margin: 0 0 28px;
       }
 
@@ -128,6 +138,7 @@
 
       #${ROOT_ID} .koha-carousel-button {
         display: inline-flex;
+        flex: 0 0 38px;
         align-items: center;
         justify-content: center;
         width: 38px;
@@ -155,12 +166,15 @@
         display: flex;
         gap: 18px;
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         overflow-y: hidden;
         padding: 4px 2px 14px;
         scroll-behavior: smooth;
         scroll-snap-type: x mandatory;
         scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
       }
 
       #${ROOT_ID} .koha-carousel-track::-webkit-scrollbar {
@@ -176,6 +190,7 @@
         display: flex;
         flex: 0 0 155px;
         flex-direction: column;
+        width: 155px;
         min-width: 0;
         scroll-snap-align: start;
         color: inherit;
@@ -212,6 +227,7 @@
         font-size: 0.95rem;
         font-weight: 700;
         line-height: 1.35;
+        overflow-wrap: anywhere;
       }
 
       #${ROOT_ID} .koha-carousel-author {
@@ -219,6 +235,7 @@
         font-size: 0.85rem;
         line-height: 1.35;
         color: #555;
+        overflow-wrap: anywhere;
       }
 
       #${ROOT_ID} .koha-carousel-more {
@@ -228,12 +245,14 @@
       }
 
       #${ROOT_ID} .koha-carousel-status {
+        max-width: 100%;
         padding: 12px 0;
       }
 
       @media (max-width: 600px) {
         #${ROOT_ID} .koha-carousel-card {
           flex-basis: 135px;
+          width: 135px;
         }
 
         #${ROOT_ID} .koha-carousel-image-wrap {
@@ -283,10 +302,7 @@
     );
 
     previousButton.type = "button";
-    previousButton.setAttribute(
-      "aria-label",
-      "Vorige boeken"
-    );
+    previousButton.setAttribute("aria-label", "Vorige boeken");
 
     const nextButton = make(
       "button",
@@ -295,10 +311,7 @@
     );
 
     nextButton.type = "button";
-    nextButton.setAttribute(
-      "aria-label",
-      "Volgende boeken"
-    );
+    nextButton.setAttribute("aria-label", "Volgende boeken");
 
     toolbar.append(previousButton, nextButton);
     section.appendChild(toolbar);
@@ -541,14 +554,9 @@
           )
         );
       }
-
     } catch (error) {
       if (!state.errorLogged) {
-        console.error(
-          "Koha carousel: laden mislukt.",
-          error
-        );
-
+        console.error("Koha carousel: laden mislukt.", error);
         state.errorLogged = true;
       }
 
@@ -566,26 +574,15 @@
   // SUMMON: PANEL VINDEN EN INITIALISEREN
   // --------------------------------------------------
 
-  function scan() {
-    const roots = document.querySelectorAll(
-      `#${ROOT_ID}`
+  // Eenmalig initialiseren.
+  // Het script staat direct na de carousel-div in het Custom Panel.
+  const root = document.getElementById(ROOT_ID);
+
+  if (root) {
+    init(root);
+  } else {
+    console.warn(
+      "Koha carousel: container niet gevonden. Geen nieuwe verzoeken gestart."
     );
-
-    roots.forEach((root) => {
-      init(root);
-    });
   }
-
-// Eenmalig initialiseren.
-// Het script staat direct na de carousel-div in het Custom Panel.
-const root = document.getElementById(ROOT_ID);
-
-if (root) {
-  init(root);
-} else {
-  console.warn(
-    "Koha carousel: container niet gevonden. Geen nieuwe verzoeken gestart."
-  );
-}
-
 })();
