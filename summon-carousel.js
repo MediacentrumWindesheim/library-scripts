@@ -5,7 +5,7 @@
   // CONFIGURATIE
   // --------------------------------------------------
 
-  const GLOBAL_KEY = "__windesheimKohaCarousel";
+  const GLOBAL_KEY = "__windesheimKohaCarousel_20261208B";
   const FEED =
     "https://bibliotheek.windesheim.nl/public/carrousel.json";
   const ROOT_ID = "windesheim-koha-carousel";
