@@ -157,9 +157,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 100%;
-        height: 205px;
-        padding: 6px;
+        align-self: center;        
+        width: max-content;
+        height: auto;
+        padding: 6px !important;
         margin: 0 auto;
         overflow: hidden;
         background: #f3f7fa;
