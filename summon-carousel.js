@@ -185,6 +185,11 @@
         overflow-wrap: anywhere;
       }
 
+    #${ROOT_ID} .koha-carousel-card:hover .koha-carousel-title {
+        color: #45b97c !important;
+        text-decoration: underline;
+      }
+
       #${ROOT_ID} .koha-carousel-author {
         margin: 0 10px !important;
         font-size: 0.75rem !important;
