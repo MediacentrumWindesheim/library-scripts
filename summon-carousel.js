@@ -178,8 +178,9 @@
 
       #${ROOT_ID} .koha-carousel-title {
         margin: 9px 10px 4px !important;
-        font-size: 0.90rem;
-        font-weight: 700;
+        font-size: 0.90rem !important;
+        color: #2e7c56 !important;
+        font-weight: 400 !important;
         line-height: 1.3;
         overflow-wrap: anywhere;
       }
