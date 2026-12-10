@@ -187,7 +187,7 @@
 
       #${ROOT_ID} .koha-carousel-author {
         margin: 0 10px !important;
-        font-size: 0.85rem;
+        font-size: 0.75rem !important;
         line-height: 1.3;
         color: #555;
         overflow-wrap: anywhere;
