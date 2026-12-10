@@ -122,7 +122,7 @@
 
       #${ROOT_ID} .koha-carousel-heading {
         margin: 0 0 14px;
-        font-size: 1.25rem;
+        font-size: 1.00rem;
         font-weight: 700;
         line-height: 1.3;
       }
@@ -187,12 +187,6 @@
         line-height: 1.35;
         color: #555;
         overflow-wrap: anywhere;
-      }
-
-      #${ROOT_ID} .koha-carousel-more {
-        display: inline-block;
-        margin-top: 10px;
-        font-weight: 700;
       }
 
       #${ROOT_ID} .koha-carousel-status {
@@ -299,23 +293,6 @@
     }
 
     section.appendChild(track);
-
-    // Link naar de volledige collectie, indien beschikbaar.
-    const moreUrl = safeUrl(group.suffixUrl, "link");
-
-    if (moreUrl) {
-      const moreLink = make(
-        "a",
-        "koha-carousel-more",
-        "Bekijk alle boeken"
-      );
-
-      moreLink.href = moreUrl;
-      moreLink.target = "_blank";
-      moreLink.rel = "noopener noreferrer";
-
-      section.appendChild(moreLink);
-    }
 
     return section;
   }
