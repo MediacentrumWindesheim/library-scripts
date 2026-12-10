@@ -160,7 +160,7 @@
         align-self: center;        
         width: max-content;
         height: auto;
-        padding: 6px !important;
+        padding: 14px !important;
         margin: 0 auto;
         overflow: hidden;
         background: #f3f7fa;
