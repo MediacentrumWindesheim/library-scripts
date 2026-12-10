@@ -177,7 +177,7 @@
       }
 
       #${ROOT_ID} .koha-carousel-title {
-        margin: 9px 6px 4px !important;
+        margin: 9px 10px 4px !important;
         font-size: 0.90rem;
         font-weight: 700;
         line-height: 1.3;
@@ -185,7 +185,7 @@
       }
 
       #${ROOT_ID} .koha-carousel-author {
-        margin: 0 6px !important;
+        margin: 0 10px !important;
         font-size: 0.85rem;
         line-height: 1.3;
         color: #555;
