@@ -159,8 +159,10 @@
         justify-content: center;
         width: 100%;
         height: 205px;
+        padding: 6px;
+        margin: 0 auto;
         overflow: hidden;
-        background: #f3f3f3;
+        background: #f3f7fa;
         border-radius: 3px;
       }
 
