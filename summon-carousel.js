@@ -164,7 +164,7 @@
         margin: 0 auto;
         overflow: hidden;
         background: #f3f7fa;
-        border-radius: 3px;
+        border-radius: 8px !important;
       }
 
       #${ROOT_ID} .koha-carousel-image {
